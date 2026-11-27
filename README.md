@@ -1,78 +1,168 @@
-# Portfolio Site
+# Production-Hosted Flask Portfolio Platform
 
-Personal portfolio built with Flask for the MLH Fellowship, Week 1.
+A modular, containerised personal portfolio application built with **Python and Flask**, developed during the Meta–MLH Production Engineering Fellowship. Beyond application development, I implemented its deployment infrastructure, reverse-proxy configuration, monitoring and operational management on a cloud-hosted Linux server.
 
-Live content is driven entirely from one file (`app/data.py`), so adding a job,
-hobby, education entry, or map pin is a one-line change with no HTML edits.
+## Overview
 
-## Tasks completed
+The project combines backend development with practical production engineering, covering application architecture, containerisation, database integration, deployment automation, infrastructure monitoring and server administration.
 
-**Portfolio**
-- [x] Photo on the home page
-- [x] About section (home preview + dedicated page)
-- [x] Work experiences
-- [x] Hobbies with images, on their own page
-- [x] Education
-- [x] Map of places visited (Leaflet + OpenStreetMap, no API key)
+## Technical Stack
 
-**Flask**
-- [x] Runs locally (instructions below)
-- [x] Multiple work/education/hobby entries rendered via Jinja loops over `data.py`
-- [x] Dedicated hobbies page
-- [x] Navbar that builds itself from the app's page list (`PAGES` in `app/__init__.py`)
+| Category | Technologies |
+|---|---|
+| Backend | Python, Flask, Jinja2 |
+| Database | MariaDB, Peewee ORM, PyMySQL |
+| Infrastructure | Linux, DigitalOcean Droplets, Docker, Docker Compose |
+| Networking | Nginx, Reverse Proxy, HTTPS, Request Rate Limiting |
+| Monitoring | Prometheus, Grafana |
+| Testing | Python unittest |
+| Automation | CI/CD, Shell Scripting, GitHub Actions |
+| Frontend | HTML, CSS, JavaScript, Leaflet |
 
-## Stack
+## Engineering Contributions
 
-Flask, Jinja2 templates with inheritance, vanilla CSS, Leaflet for the map.
-No database; content lives in `app/data.py`.
+### 1. Backend Development
+- Developed a modular Flask application using reusable Jinja2 templates, application routing and dynamic content rendering.
+- Implemented data-driven portfolio sections covering professional experience, education, hobbies and geographical locations.
+- Structured application components to support maintainability and extensibility.
 
-## Project layout
+### 2. Containerisation & Deployment
+- Containerised the application using Docker and orchestrated application and database services using Docker Compose.
+- Provisioned and deployed the application on a DigitalOcean Linux Droplet.
+- Configured a MariaDB database with persistent Docker volumes.
+- Established remote server administration through SSH, managing deployments, application processes and infrastructure maintenance.
 
+### 3. Reverse Proxy & Network Infrastructure
+- Configured Nginx as a reverse proxy to route external HTTP/HTTPS traffic to the Flask application.
+- Implemented request rate limiting to control incoming traffic and mitigate excessive request activity.
+- Configured HTTPS and automated certificate management using Certbot-backed Nginx infrastructure.
+
+### 4. Monitoring & Production Operations
+- Integrated Prometheus and Grafana to monitor infrastructure and container performance, providing system visibility through metrics and dashboards.
+- Used Linux diagnostic utilities, including `top` and `htop`, to investigate CPU utilisation, memory consumption and abnormal process behaviour.
+- Performed process-level troubleshooting by identifying process IDs, investigating resource-intensive processes and managing process termination.
+- Used SSH for remote debugging, deployment management and server maintenance.
+
+### 5. Testing & Automation
+- Implemented automated application tests using Python's `unittest` framework.
+- Developed shell scripts to simplify test execution and deployment workflows.
+- Integrated automated testing and CI/CD workflows to improve deployment consistency and software reliability.
+
+## Architecture
+
+The production deployment uses a containerised, multi-service architecture:
+
+```text
+                  External Traffic
+                         |
+                         v
+                Nginx Reverse Proxy
+                 /             \
+          HTTPS /               \ Rate Limiting
+               |
+               v
+          Flask Application
+           (Docker)
+               |
+               v
+          MariaDB Database
+           (Docker)
+               |
+          Persistent Volume
+
+
+       Infrastructure Monitoring
+               |
+        Prometheus Metrics
+               |
+               v
+          Grafana Dashboards
 ```
-app/
-  __init__.py        Flask app, routes, and the PAGES list the navbar reads
-  data.py            All content. Edit this to make the site yours.
-  static/
-    css/style.css
-    img/             Your photos go here
-  templates/
-    base.html        Shared layout + dynamic navbar
-    index.html  about.html  work.html  education.html  hobbies.html  places.html
-example.env          Copy to .env
-requirements.txt
+
+## Project Structure
+
+```text
+portfolio-site/
+├── .github/
+│   └── workflows/       # CI/CD workflows
+├── app/
+│   ├── __init__.py      # Flask application and routes
+│   ├── data.py          # Portfolio content
+│   ├── static/          # CSS, images and assets
+│   └── templates/       # Jinja2 templates
+├── tests/               # Automated unit tests
+├── user_conf.d/         # Nginx configuration
+├── Dockerfile
+├── docker-compose.yml
+├── docker-compose.prod.yml
+├── requirements.txt
+├── run_test.sh
+├── redeploy-site.sh
+└── example.env
 ```
 
-## Installation
+## Running Locally
 
-Make sure you have python3 and pip installed.
+### Prerequisites
+- Python 3
+- Docker and Docker Compose
+- Git
 
-```
-$ python -m venv python3-virtualenv
-$ source python3-virtualenv/bin/activate
-$ pip install -r requirements.txt
-```
+### Installation
 
-## Usage
-
-Create a `.env` file using the `example.env` template, then:
-
-```
-$ export FLASK_APP=app
-$ export FLASK_ENV=development
-$ flask run
+```bash
+git clone https://github.com/MMHossain1/portfolio-site.git
+cd portfolio-site
 ```
 
-Open `localhost:5000` in the browser.
+Configure environment variables using the provided template:
 
-## Making it yours
+```bash
+cp example.env .env
+```
 
-1. Edit `app/data.py`: name, blurb, work, education, hobbies, and map pins.
-2. Replace the placeholder images in `app/static/img/` with your own
-   (`profile.jpg` and the `hobby-*.jpg` files).
-3. To add a page: add a route in `app/__init__.py`, add a tuple to `PAGES`,
-   and create a template that extends `base.html`. It appears in the nav automatically.
+Install dependencies:
 
-## Notes on secrets
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-`SECRET_KEY` is read from the environment via `python-dotenv`. `.env` is
-gitignored so nothing sensitive is committed.
+Run the application:
+
+```bash
+flask --app app run
+```
+
+Alternatively, launch the containerised development environment:
+
+```bash
+docker compose up --build
+```
+
+### Running Tests
+
+```bash
+./run_test.sh
+```
+
+## Engineering Focus
+
+This project provided practical experience in:
+
+- Designing maintainable Python backend applications.
+- Containerising and deploying multi-service applications.
+- Configuring reverse proxies and network-level traffic controls.
+- Monitoring infrastructure and investigating resource utilisation.
+- Diagnosing Linux process and server-level issues.
+- Automating testing and deployment workflows.
+- Managing application and database services in a cloud environment.
+
+## Repository
+
+[GitHub – Portfolio Site](https://github.com/MMHossain1/portfolio-site)
+
+**Author:** Mohammed Mohiuddin Hossain
+
+*Developed and maintained as part of the Meta–MLH Production Engineering Fellowship.*
