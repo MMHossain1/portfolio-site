@@ -21,6 +21,8 @@ The project combines backend development with practical production engineering, 
 
 ## Engineering Contributions
 
+This repository was forked from a group project. My group partner contributed the HTML for her portfolio section; I completed the rest of the work described below.
+
 ### 1. Backend Development
 - Developed a modular Flask application using reusable Jinja2 templates, application routing and dynamic content rendering.
 - Implemented data-driven portfolio sections covering professional experience, education, hobbies and geographical locations.
